@@ -2,7 +2,7 @@
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
 **Release:** `v1.10` (December 16, 2026)  
-**Preprint (Zenodo Concept DOI):** [10.5281/zenodo.25303398](https://doi.org/10.5281/zenodo.25303398) (`v1.10`: [10.5281/zenodo.25303399](https://doi.org/10.5281/zenodo.25303399))
+**Preprint:** [Hexagon `2612.03021`](https://hexagonmath.org/2612.03021) · [Zenodo Concept DOI `10.5281/zenodo.25303398`](https://doi.org/10.5281/zenodo.25303398) (`v1.10`: [10.5281/zenodo.25303399](https://doi.org/10.5281/zenodo.25303399))
 
 This repository contains the frozen manuscript (`v1.10`), public LaTeX source, figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Zhang's (2006) Dense Orbit Conjecture Proved in Every Dimension*.
 
