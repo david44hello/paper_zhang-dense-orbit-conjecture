@@ -1,0 +1,32 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "DenseOrbit",
+  "definition_names": [],
+  "theorem_names": [
+    "DenseOrbit.sec2_dynamical_degree_bound",
+    "DenseOrbit.sec2_bigO_of_growthRate_lt",
+    "DenseOrbit.lem2_1_expansion",
+    "DenseOrbit.lem2_1_segre_sum",
+    "DenseOrbit.lem3_1_transitive_fiber_no_fixed_point",
+    "DenseOrbit.lem3_1_surjection_injective",
+    "DenseOrbit.lem3_1_growth_contradiction",
+    "DenseOrbit.lem3_1_residue_class",
+    "DenseOrbit.lem4_1_count",
+    "DenseOrbit.lem4_2_schur",
+    "DenseOrbit.lem4_2_simple_root_lift",
+    "DenseOrbit.lem4_2",
+    "DenseOrbit.lem5_1_restricted_series",
+    "DenseOrbit.lem5_1_interpolated_zeros",
+    "DenseOrbit.lem6_1_jordan_count",
+    "DenseOrbit.lem6_1_constant_field",
+    "DenseOrbit.sec7_crt_class",
+    "DenseOrbit.sec7_image_transitive",
+    "DenseOrbit.sec7_stabilizer_transitive"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

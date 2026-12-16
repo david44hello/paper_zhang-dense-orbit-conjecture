@@ -1,0 +1,552 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,array}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Zhang's (2006) Dense Orbit Conjecture Proved in Every Dimension},
+  pdfauthor={Dave Goel}
+}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\Dom}{Dom}
+\DeclareMathOperator{\GL}{GL}
+
+\title[Zhang's (2006) Dense Orbit Conjecture Proved]{Zhang's (2006) Dense Orbit Conjecture \\ Proved in Every Dimension}
+\author{Dave Goel}
+\subjclass[2020]{Primary 37P55; Secondary 14E05, 14G25, 37F80, 37P05}
+\keywords{Zariski dense orbits, Zhang's dense orbit conjecture, dynamical degrees, large topological degree, $p$-adic interpolation, Hilbert specialization, adelic topology}
+
+\makeatletter
+\g@addto@macro\@setauthors{%
+  \begin{center}\vspace{0.4\baselineskip}%
+  \footnotesize First version: December 16, 2026. This version: December 16, 2026.%
+  \end{center}%
+}
+\makeatother
+
+\begin{document}
+
+\begin{abstract}
+We prove Zhang's (2006) dense orbit conjecture that every polarized endomorphism of a projective variety over a number field has an algebraic point whose forward orbit is Zariski dense. We prove it in every dimension, with no smoothness assumption, and for all int-amplified endomorphisms. More generally, let $X$ be a geometrically integral projective variety of dimension $n > 0$ over a finitely generated field $K$ of characteristic zero, and let $f_1, \dots, f_b$ be dominant rational self-maps of $X$ whose topological degrees exceed all lower dynamical degrees. We construct an algebraic point whose forward orbit under each map stays inside any prescribed dense open subset and meets every proper closed subset only finitely often. Along any generically finite rational projection $X \dashrightarrow \mathbb{A}^n_K$, we produce a congruence class in $\mathbb{Z}^n$ whose entire fiber has this property. By combining $p$-adic interpolation of a return map with Galois transitivity on a single inverse fiber, we force any proper orbit closure to contradict an intersection bound on iterated graphs. Elementary steps of the proofs are verified in Lean~4.\footnotemark[1]
+\end{abstract}
+
+\maketitle
+\footnotetext[1]{Lean's library does not yet contain intersection theory on projective varieties, dynamical degrees or $p$-adic interpolation of iterates, so Theorems~A and~B and Corollary~8.1 themselves are not formalized; Lemma~4.2 and selected steps of the other proofs in Sections~2--7 (the numerical growth estimates of Section~2, the ring-theoretic, growth and residue-class steps of Lemma~3.1, the counting step of Lemma~4.1, the identity principle for restricted power series used in Lemma~5.1, the group-theoretic core of Lemma~6.1, and the congruence and transitivity steps of Section~7) are verified in Lean~4, with no assumption beyond their stated hypotheses. Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_zhang-dense-orbit-conjecture/tree/v1.10/lean}}
+\setcounter{footnote}{1}
+
+\section{Introduction}
+
+In 2006, Shou-Wu Zhang~\cite[\S4.1, p.~416; Conjecture~4.1.6, p.~420]{Zhang2006} conjectured that every polarized endomorphism of a projective variety over a number field has an algebraic point whose forward orbit is Zariski dense. Since all points of a dense orbit of $x$ lie over the single field $K(x)$, from a dense orbit we obtain potential density of rational points. In their AMS monograph, Bell, Ghioca and Tucker~\cite[\S14.3]{BGT2016} devote a section to Zhang's conjecture, and in their \emph{Bulletin of the AMS} open-problems survey, Benedetto, Ingram, Jones, Manes, Silverman and Tucker~\cite{Benedetto2019} highlight the general orbit density conjecture, which contains Zhang's conjecture as the polarized case.
+
+For dominant rational self-maps, Medvedev and Scanlon~\cite[Conjectures~7.13--7.14]{MS2014} and Amerik, Bogomolov and Rovinsky~\cite[Conjecture~1.2]{ABR2011} conjectured that the absence of nonconstant invariant rational functions should still suffice. Amerik and Campana~\cite[Th\'eor\`eme~4.1]{AC2008} proved over $\mathbb{C}$ that a very general point has a Zariski dense orbit whenever $f$ preserves no nonconstant rational function (see~\cite[Remark~1.13]{JXZ2023}). Over a countable field such as $\overline{\mathbb{Q}}$, however, $X(\overline{\mathbb{Q}})$ is a countable union of proper closed subvarieties, so uncountable-field arguments do not apply. Xie~\cite[Conjecture~1.4]{Xie2025} formulated the strong version that keeps the entire orbit inside any prescribed dense open set, and he singled out endomorphisms of $\mathbb{P}^n_{\overline{\mathbb{Q}}}$ as one of the most important cases~\cite[Remark~1.3]{Xie2025}.
+
+In this paper, we prove Zhang's (2006) dense orbit conjecture in every dimension without any smoothness assumption. We also resolve Xie's strong Zariski dense orbit conjecture across the entire regime of dominant rational self-maps of large topological degree. For any endomorphism of $\mathbb{P}^n_{\mathbb{Q}}$ of degree at least two, we obtain an entire congruence class of integer starting points whose forward orbits are generic.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_regime_landscape.pdf}
+\caption{Known results versus this paper in the $(n,\,\Lambda_{<n}(f)/D(f))$ parameter plane, where $n=\dim X$, $D(f)$ is the topological degree, $\Lambda_{<n}(f)=\max_{0\le j<n}\lambda_j(f)$, and the $n=2$ column is split into endomorphisms (Endom.) and rational maps with indeterminacy (Rat.). Dashed levels mark polarized endomorphisms ($f^*H \equiv qH$, ratio $1/q$). (a)~Previously known work covered curves ($n=1$) and endomorphisms of projective surfaces ($n=2$, via Xie~\cite{Xie2025} and Jia--Xie--Zhang~\cite{JXZ2023}), while dimension $n\ge 3$ was settled only for special families such as $(\mathbb{P}^1)^N$, abelian varieties, and split polynomial maps. (b)~This paper (Theorems~A and~B and Corollary~\ref{cor:adelic}) resolves the entire large-topological-degree region $\Lambda_{<n}(f)<D(f)$ in every dimension $n\ge 1$ for smooth or singular projective varieties and dominant rational maps. Maps admitting a nonconstant invariant rational function satisfy $\Lambda_{<n}(f)\ge D(f)$ and have no dense orbit.}
+\label{fig:landscape}
+\end{figure}
+
+Let $K$ be a field finitely generated over $\mathbb{Q}$, put $k = \overline{K}$, and let $X$ be a geometrically integral projective $K$-variety of dimension $n > 0$. Throughout, we take all orbit closures over $k$. We call a forward orbit \emph{generic} if every iterate is defined and every infinite subsequence is Zariski dense in $X_k$; equivalently, every proper closed subset of $X_k$ contains orbit terms for at most finitely many indices.
+
+For an endomorphism $f : X \to X$, we call $f$ \emph{polarized} if there is an ample real divisor class $H$ with
+\[
+f^*H \equiv qH
+\]
+for some real number $q > 1$ (for instance, any morphism of $\mathbb{P}^n$ of degree $q \ge 2$).\footnote{In~\cite[\S1.1, p.~384; \S4.1, p.~416]{Zhang2006}, polarization requires an integer $q > 1$; the line-bundle definition in~\cite[p.~387]{Zhang2006} prints $q > 0$, although $q > 1$ is intended (as read in~\cite{Amerik2011}, \cite[Conjecture~7.13]{MS2014}, and~\cite[\S1]{Xie2025}).} More generally, we call $f$ \emph{int-amplified} if there exists an ample Cartier divisor $H$ such that $f^*H - H$ is ample. If we approximate a real polarization class in the real span of the finitely many Cartier classes that express it by a rational class and clear denominators, we preserve ampleness of both $H$ and $f^*H - H$. Hence every polarized endomorphism is int-amplified.
+
+\begin{theoremA}
+Let $f$ be a polarized or int-amplified endomorphism of $X$ over $K$. For any projective embedding of $X$ over $K$, there exists $x \in X(k)$ with
+\[
+[K(x):K] \le \deg X
+\]
+whose forward orbit under $f$ is generic. In particular, $X(K(x))$ is Zariski dense in $X$.
+\end{theoremA}
+
+For a dominant rational self-map $f : X \dashrightarrow X$ over $K$, we write $D(f) = [K(X) : f^*K(X)]$ for its \emph{topological degree}, and in Section~\ref{sec:onecut} we define its $j$-th \emph{dynamical degree} $\lambda_j(f)$ as the exponential degree growth rate of preimages of codimension-$j$ linear slices via iterated graphs, where $\lambda_n(f) = D(f)$. Below, we say that $f$ has \emph{large topological degree} if
+\[
+D(f) > \lambda_j(f) \qquad \text{for all } 0 \le j < n.
+\]
+Any map of large topological degree admits no nonconstant invariant rational function $\phi \in k(X)^f \setminus k$. Indeed, if $\phi : X \dashrightarrow \mathbb{P}^1$ satisfies $\phi \circ f = \phi$, then $f$ restricts to a dominant self-map of degree $D(f)$ on general fibers of dimension $n - 1$, so $\lambda_{n-1}(f) \ge D(f)$. Thus the hypothesis $k(X)^f = k$ of~\cite[Conjecture~1.4]{Xie2025} holds whenever $D(f) > \lambda_{n-1}(f)$.
+
+\begin{table}[t]
+\centering
+\caption{Prior results on Zariski dense orbits compared with this paper (AZD/SAZD denote Xie's adelic-open dense orbit properties).}
+\label{tab:comparison}
+\footnotesize
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{2.9cm}
+  >{\raggedright\arraybackslash}p{2.1cm}
+  >{\raggedright\arraybackslash}p{3.4cm}
+  >{\raggedright\arraybackslash}p{2.8cm}
+  >{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+Work & Dimension $n$ & Map class & Orbit strength & Specialization / topology \\
+\midrule
+Amerik--Campana (2008)~\cite{AC2008} & All $n \ge 1$ & Dominant rational, $k(X)^f = k$, over $\mathbb{C}$ & Zariski dense (very general point) & Complex-analytic fibration \\
+Amerik (2011)~\cite{Amerik2011} & All $n \ge 1$ & Rational, infinite order & Non-preperiodic & $p$-adic local method \\
+Medvedev--Scanlon (2014)~\cite{MS2014} & All $n \ge 1$ & Split polynomials on $\mathbb{A}^n$ & Zariski dense & Existence over $k$ \\
+Xie (2025)~\cite{Xie2025} & $n=2$ smooth; $(\mathbb{P}^1)^N$; abelian & Dominant endomorphisms & Zariski dense in $U$ & Adelic \emph{open} (AZD; SAZD if $D > \lambda_1$) \\
+Jia--Xie--Zhang (2023)~\cite{JXZ2023} & $n=2$ (possibly singular) & Surjective endomorphisms & Zariski dense in $U$ & Adelic \emph{open} (SAZD) \\
+Matsuzawa--Wang (2024)~\cite{MW2024} & All $n \ge 1$ smooth; $n=3$ birat. & $1$-cohomologically hyperbolic ($\lambda_1$ largest) & Zariski dense & Arithmetic degrees \\
+Matsuzawa--Xie (2025)~\cite{MX2025} & $n \ge 3$ & Birational, $\lambda_1 > \lambda_3$ ($n=3$: $\lambda_1 > 1$) & Zariski dense & Arithmetic degrees \\
+\emph{This paper} & All $n \ge 1$ (possibly singular) & Finite families of dominant rational maps, $D > \lambda_j$ ($j<n$) & Generic orbit in $U$ & $a+M\mathbb{Z}^n$, $[K(x):K]\le\deg X$, adelic \emph{dense} (Cor.~\ref{cor:adelic}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theoremB}
+Let $f_1,\dots,f_b$ be dominant rational self-maps of $X$ over $K$ of large topological degree, with $b \ge 1$. Let $U \subset X_k$ be a dense open subset and let $\pi : X \dashrightarrow \mathbb{A}^n_K$ be a dominant rational map of degree $e$. Then there exist $a \in \mathbb{Z}^n$ and an integer $M \ge 1$ such that for every
+\[
+t \in a + M\mathbb{Z}^n,
+\]
+the fiber of $\pi$ above $t$ is a single reduced closed point of degree $e$ over $K$, and for every geometric point $x$ of that fiber and every $i \in \{1,\dots,b\}$, the entire $f_i$-orbit of $x$ stays in $U$ and is generic. In particular, a single point $x$ works simultaneously for all $f_1,\dots,f_b$. Given any finite extension $L/K$, we may in addition require each fiber to remain integral over $L$.
+\end{theoremB}
+
+In Theorem~B, we take fibers in the domain of definition of $\pi$. Thus we work over a dense open subset of $\mathbb{A}^n_K$ where $\pi$ is finite \'etale. On $\mathbb{P}^n_K$, we may take affine coordinates for $\pi$; then even the integral starting points that satisfy these properties have positive lower density in $[-T,T]^n$ as $T \to \infty$. Enlarging $L$ inductively, we can also choose the fields of definition of our points successively linearly disjoint from the compositum of earlier fields. The maps $f_1,\dots,f_b$ need not commute, and we make no assertion about arbitrary infinite words in the maps.
+
+\begin{remark}[Dimension zero and geometric integrality]
+The geometrically integral case of Zhang's assertion is immediate in dimension zero. If $X$ is integral only over $K$, then a finite surjective endomorphism permutes its geometric components, and a single orbit is dense in their union only when that permutation is transitive. In the transitive case, the return map on a component is still polarized or int-amplified (since for an iterate $f^m$, the difference $(f^m)^*H - H$ is a sum of pullbacks of $f^*H - H$ by finite maps). Thus we apply Theorem~A on one component over a finite extension and take successive images. If there are several cycles of components, we obtain the same conclusion on each cycle separately.
+\end{remark}
+
+\subsection*{Previous work and scope}
+Figure~\ref{fig:landscape} and Table~\ref{tab:comparison} summarize the main regimes that were settled earlier. Amerik~\cite{Amerik2011} constructed non-preperiodic algebraic points in every dimension via $p$-adic methods, while Medvedev and Scanlon~\cite[Theorem~7.16]{MS2014} proved the conjecture for coordinatewise polynomial maps on $\mathbb{A}^n$. For smooth projective surfaces, Xie~\cite{Xie2025} (circulated in 2019) proved the dense orbit alternative for all dominant endomorphisms, and~\cite[Corollary~6.16]{Xie2025} gives a nonempty adelic open set of points with Zariski dense orbits in $U$ (the SAZD-property) when $D(f) > \lambda_1(f)$; in the same paper, Xie~\cite[Theorems~1.14 and~1.16]{Xie2025} settled endomorphisms of abelian varieties and of $(\mathbb{P}^1)^N$. Jia, Xie and Zhang~\cite{JXZ2023} extended the surface theorem to possibly singular projective surfaces, where~\cite[Theorem~1.12]{JXZ2023} gives the SAZD-property for amplified surface endomorphisms with $D(f) > \delta_f$, covering all polarized and int-amplified surface endomorphisms.
+
+Outside the large-topological-degree regime in higher dimensions, Matsuzawa and Wang~\cite{MW2024} constructed Zariski dense orbits for $1$-cohomologically hyperbolic maps of smooth projective varieties (where $\lambda_1(f)$ strictly dominates all other dynamical degrees) and for cohomologically hyperbolic birational maps of smooth threefolds. For maps of large topological degree, they bound the arithmetic degree along a dense orbit assuming one exists~\cite[Theorem~E]{MW2024}. Matsuzawa and Xie~\cite{MX2025} also proved the conjecture for birational maps satisfying $\lambda_1(f) > \lambda_3(f)$, including birational maps of threefolds with $\lambda_1(f) > 1$.
+
+In dimension two, Zhang's conjecture for surface endomorphisms was already settled by~\cite{Xie2025} and~\cite{JXZ2023}, and we point out that Corollary~\ref{cor:adelic} is weaker than those surface theorems in dimension two since we obtain adelic density rather than adelic openness. Even on surfaces, from Theorems~A and~B we still obtain genericity of every infinite subsequence, the degree bound $[K(x):K] \le \deg X$, congruence-class specialization, simultaneous families, and dominant rational maps with indeterminacy. Above dimension two, we resolve Zhang's conjecture and Xie's strong conjecture~\cite[Conjecture~1.4]{Xie2025} across the entire large-topological-degree range. Over any algebraically closed field of characteristic zero, we obtain the same existence statements once we descend the data to a finitely generated subfield. By expanding a putative vanishing equation in a basis over the smaller field, we also verify that density of every infinite subsequence persists under algebraically closed field extensions. The general Medvedev--Scanlon conjecture when $D(f) \le \max_{0 \le j < n} \lambda_j(f)$ remains beyond the scope of our proof.
+
+\subsection*{Idea of the proof}
+To avoid all countably many proper closed subvarieties at once, we play two exponential degree rates off against each other. As a concrete example, we take a degree-$2$ endomorphism $f$ of $\mathbb{P}^3$ with $f^*H = 2H$, where we have topological degree $D = 8$ and lower dynamical degrees $\lambda_0 = 1$, $\lambda_1 = 2$, and $\lambda_2 = 4$. If we cut the iterated graph $\Gamma_s \subset \mathbb{P}^3 \times \mathbb{P}^3$ by a single hypersurface on the source that contains a proper closed subvariety $W \subsetneq \mathbb{P}^3$, then we eliminate the top intersection number $a_3(s) = 8^s$ completely. Thus we drop the Segre degree of $\Gamma_s \cap (W \times \mathbb{P}^3)$ from $(1 + 2^s)^3 \sim 8^s$ down to $O_W(4^s)$ (Lemma~\ref{lem:onecut}).
+
+To force an orbit closure $Z$ into conflict with this $O_Z(B^s)$ upper bound ($B < D$), we impose two conditions on the starting point $x$. First, following Amerik's local method~\cite{Amerik2011}, Poonen's $p$-adic interpolation~\cite{Poonen2014} (building on Bell, Ghioca and Tucker~\cite{BGT2010}), and the repelling-cycle count of Dinh, Nguy\^en and Truong~\cite{DNT2015}, in Lemmas~\ref{lem:cycle} and~\ref{lem:disk} we construct a $p$-adic return disk on which some iterate $g = f^m$ is analytically interpolated. By the identity principle for restricted power series, every infinite subsequence of $(g^j(x))_{j \ge 0}$ has the same Zariski closure $Z$.
+
+Second, we require that a single inverse fiber of $g$ above $x$ be irreducible over $K(x)$. We enforce this by congruence-based Hilbert specialization (Lemma~\ref{lem:hilbert}), where we combine the uniform Hrushovski--Lang--Weil bounds of Shuddhodan and Varshavsky~\cite{SV2022} with Jordan's lemma. Since the closed graph of $g|_Z$ maps properly onto $Z$, its fiber over $x$ is nonempty and stable under $\Gal(k/K(x))$. By transitivity, we place all $D^m$ predecessors of $x$ inside $Z$. In Lemma~\ref{lem:fiber}, we prove that $x$ is smooth on $Z$ and that $\deg(g|_Z) = D^m$. Hence we obtain
+\[
+\deg_{\mathrm{Segre}} \Lambda_s \ge D^{ms} \deg_H Z.
+\]
+Comparing this lower bound with the $O_Z(B^{ms})$ upper bound of Lemma~\ref{lem:onecut}, we reach a contradiction for large $s$ unless $Z = X_k$.
+
+\section{A degree bound after one cut}\label{sec:onecut}
+
+Let $f : X \dashrightarrow X$ be a dominant rational self-map over $K$, and fix a very ample divisor $H$ on $X$. For each integer $s \ge 1$, we write $\Gamma_s \subset X \times X$ for the reduced closed graph of the rational iterate $f^s$, and we denote by $H_1$ and $H_2$ the pullbacks of $H$ to the source and target factors. For $0 \le j \le n$, we set
+\[
+a_j(s) = (H_1^{n-j} H_2^j \cdot \Gamma_s), \qquad \lambda_j(f) = \limsup_{s \to \infty} a_j(s)^{1/s}.
+\]
+By multiplicativity of field degrees and the projection formula, we obtain the two extreme intersection numbers
+\[
+a_0(s) = \deg X, \qquad a_n(s) = D^s \deg X,
+\]
+where $D = D(f)$. Throughout, we use intersection by Cartier classes on projective varieties, including singular ones, as in Fulton~\cite[\S\S3.1--3.2]{Fulton1975}. For mixed intersections of nef classes on effective cycles, we verify nonnegativity when we approximate nef classes by ample rational classes and cut successively with general very ample divisors after scaling; below, we need only upper growth bounds. On a smooth complex projective model, when we take the K\"ahler form of the embedding we recover the dynamical degree formula of~\cite[\S2]{DNT2015} up to a fixed normalization factor.
+
+As we verify in Appendix~\ref{app:birational}, the dynamical degrees $\lambda_j(f)$ are birational invariants that do not depend on the projective embedding. More explicitly, if $\psi : X \dashrightarrow Y$ is a birational map to another projective variety $Y$ of dimension $n$ given in the ambient projective embeddings by homogeneous forms of common degree $u$, then we show that the conjugate rational map on $Y$ satisfies
+\begin{equation}\label{eq:model-compare}
+a_{j,Y}(s) \le u^n a_{j,X}(s) \qquad (0 \le j \le n).
+\end{equation}
+In Appendix~\ref{app:birational}, we verify~\eqref{eq:model-compare} on possibly singular models. For a projective resolution, we also give a direct nef-and-big proof there.
+
+From now on, we assume that $D$ strictly exceeds all lower dynamical degrees of $f$, and we fix a real number $B$ such that
+\[
+\max_{0 \le j < n} \lambda_j(f) < B < D.
+\]
+Then we have $a_j(s) = O(B^s)$ for every $0 \le j < n$. Under the hypotheses of Theorem~A, we check that this inequality holds automatically. When $f$ is polarized or int-amplified, by openness of the ample cone we find an ample real class $A$ and a constant $c > 1$ such that $f^*A - cA$ is nef. Hence $f$ contracts no curve, $f$ is finite and surjective, and by iteration we check that $(f^s)^*A - c^s A$ is nef for every $s \ge 1$. Choosing $C > 0$ so that $CA - H$ is nef and applying monotonicity of mixed intersections of nef classes, we obtain
+\[
+a_j(s) \le C^n \bigl(A^{n-j} \cdot ((f^s)^*A)^j\bigr) \le C^n c^{-s(n-j)} D^s A^n.
+\]
+By~\eqref{eq:model-compare}, on a smooth projective resolution we still have $\lambda_j(f) \le c^{-(n-j)} D < D$ for all $0 \le j < n$.
+
+\begin{lemma}\label{lem:onecut}
+For every fixed proper closed subset $W \subset X_k$, the sum of the Segre degrees of the irreducible components of $\Gamma_s \cap (W \times X_k)$ is $O_W(B^s)$. Consequently, the number of isolated fixed points of $f^s$ in $W$ at which $f^s$ is regular is $O_W(B^s)$.
+\end{lemma}
+
+\begin{proof}
+Working over $k$, we choose a hypersurface of degree $h \ge 1$ that contains $W$ and misses the generic point of $X$. Its pullback from the first factor cuts $\Gamma_s$ properly, and we compute the Segre degree of this intersection cycle as
+\begin{equation}\label{eq:onecut}
+h\bigl(H_1 (H_1 + H_2)^{n-1} \cdot \Gamma_s\bigr) = h \sum_{j=0}^{n-1} \binom{n-1}{j} a_j(s) = O_W(B^s),
+\end{equation}
+where the top term $a_n(s) = D^s \deg X$ does not appear.
+
+Next, inside the Segre embedding of $X \times X$, we impose the remaining fixed defining equations of $W$. Each source equation $G(x) = 0$ of degree $l \ge 1$ is equivalent to the equations $G(x) y_b^l = 0$ as $y_b$ ranges over the target homogeneous coordinates, and each of these is homogeneous of degree $l$ in the Segre coordinates. If we intersect an effective cycle with a hypersurface of degree $l$, we retain every irreducible component that lies inside the hypersurface, and for every other component we bound the sum of degrees after cutting by $l$ times its degree using B\'ezout's theorem. Since $W$ is cut out by finitely many equations that do not depend on $s$, the total Segre degree of $\Gamma_s \cap (W \times X_k)$ is $O_W(B^s)$. Finally, the diagonal in $X \times X$ is cut out by linear equations in the Segre coordinates, and an isolated fixed point of $f^s$ in the regular locus stays isolated after we restrict the source to $W$.
+\end{proof}
+
+\section{An inverse fiber forces density}\label{sec:fiber}
+
+In this section, we show how three local conditions on a starting point $x$ force its orbit to be generic. By condition~(1), we keep the orbit in the smooth locus of $X$, with $f$ \'etale along it. Condition~(2) forces every infinite subsequence of $(g^j(x))_{j \ge 0}$ to have the same irreducible closure $Z$ (and with condition~(1) implies that $x$ is smooth on $Z$). By condition~(3), we obtain Galois transitivity on one inverse fiber of $g = f^m$ above $x$, which forces $\deg(g|_Z) = D^m$; for a proper $Z$, this contradicts Lemma~\ref{lem:onecut}. In Figure~\ref{fig:contradiction}, we illustrate this degree separation on $\mathbb{P}^3$.
+
+\begin{lemma}\label{lem:fiber}
+Let $g = f^m$ for an integer $m \ge 1$, and suppose $x \in X(k)$ has the following three properties.
+\begin{enumerate}
+\item The forward $f$-orbit of $x$ is defined at every step, consists of smooth points of $X$, and $f$ is \'etale along it.
+\item Every infinite subsequence of $(g^j(x))_{j \ge 0}$ has the same Zariski closure as the full sequence $(g^j(x))_{j \ge 0}$.
+\item The second projection $\Gamma_m \to X$ is finite \'etale over a Zariski open neighborhood of $x$ in the target, every sheet over that neighborhood comes from a source where the $m$ successive steps of $f$ are defined, and the $D^m$ geometric points above $x$ form a single orbit under $\Gal(k/K(x))$.
+\end{enumerate}
+Then the forward $f$-orbit of $x$ is generic.
+\end{lemma}
+
+In our applications, we form the target neighborhood in condition~(3) by deleting the image of the exceptional locus from the target.
+
+\begin{proof}
+First, we rule out a preperiodic orbit. If the orbit were preperiodic, then by applying condition~(2) to a constant subsequence we would force $(g^j(x))_{j \ge 0}$ to be constant. From $g(x) = x$, we would then obtain a $K(x)$-rational point of $\Gamma_m$ above $x$ inside a transitive $\Gal(k/K(x))$-orbit of size $D^m \ge 2$, which is impossible.
+
+Let $Z$ be the reduced geometric Zariski closure of $(g^j(x))_{j \ge 0}$ in $X_k$, and put $r = \dim Z$. Since some irreducible component of $Z$ contains $g^j(x)$ for infinitely many $j$, condition~(2) forces $Z$ to be irreducible. Since every orbit point is fixed by $\Gal(k/K(x))$, $Z$ is stable under $\Gal(k/K(x))$. By density, $g$ sends its regular locus in $Z$ into $Z$; applying condition~(2) to the tail $(g^j(x))_{j \ge 1}$ shows that $g|_Z$ is dominant.
+
+Next, we show that $x$ is smooth on $Z$. Along the orbit, the differential of $g$ is an isomorphism on ambient tangent spaces by condition~(1), so it injects $T_{g^j(x)} Z$ into $T_{g^{j+1}(x)} Z$. If $\dim T_x Z > r$, then we have $\dim T_{g^j(x)} Z > r$ for all $j \ge 0$, which would place the dense orbit inside the singular locus of $Z$, a proper closed subset; this is impossible. Equivalently, at consecutive orbit points $y$ and $g(y)$, \'etaleness over $k$ induces an isomorphism on completed ambient local rings and hence a surjection
+\[
+\widehat{\mathcal{O}}_{Z, g(y)} \longrightarrow \widehat{\mathcal{O}}_{Z, y}.
+\]
+Both rings have Krull dimension $r$. If the source ring is regular, it is a domain, so the kernel vanishes and the target ring is regular as well. Since the orbit meets the smooth locus of $Z$, we descend backwards along the orbit and conclude that $x$ is smooth on $Z$.
+
+Let $\Lambda \subset Z \times Z$ be the closed graph of $g|_Z$. Then we have $\Lambda \subset \Gamma_m$, and the second projection $\Lambda \to Z$ is proper and dominant, hence surjective. Its fiber above $x$ is nonempty and is stable under $\Gal(k/K(x))$. By condition~(3), we deduce that all $D^m$ geometric points of $\Gamma_m$ above $x$ lie in $\Lambda$.
+
+To find the generic degree of $g|_Z$, we write $V_1$ for the target neighborhood in condition~(3) and set $S = V_1 \cap Z_{\mathrm{sm}}$, which contains $x$. The base change $\Gamma_m \times_X S$ along the second projection is finite \'etale over $S$, hence is smooth of pure dimension $r$ with disjoint irreducible components. Since $\Lambda|_S$ is irreducible, closed in $\Gamma_m \times_X S$, and of dimension $r$, it is an entire irreducible component, finite \'etale over $S$. Every irreducible component of $\Gamma_m \times_X S$ maps onto $S$ by openness and finiteness, and all points above $x$ already lie in $\Lambda$. Thus we obtain $\Lambda|_S = \Gamma_m \times_X S$, and its degree is the cardinality of the fiber above $x$:
+\begin{equation}\label{eq:full-deg}
+\deg(g|_Z) = D^m.
+\end{equation}
+
+For each $s \ge 1$, we let $\Lambda_s \subset Z \times Z$ be the closed graph of $(g|_Z)^s$. On a dense open subset of $Z$, all $ms$ successive steps of $f$ are defined in $X$, since the orbit supplies points of definition for every finite composition. Over this open subset, the first projection identifies $\Lambda_s$ with the open set itself, so $\Lambda_s$ is an irreducible component of $\Gamma_{ms} \cap (Z \times X_k)$. By multiplicativity of field degrees and~\eqref{eq:full-deg}, we have
+\[
+\deg_{\mathrm{Segre}} \Lambda_s \ge (H_2^r \cdot \Lambda_s) = D^{ms} \deg_H Z.
+\]
+If $Z$ were proper in $X_k$, then by Lemma~\ref{lem:onecut} we would have $\deg_{\mathrm{Segre}} \Lambda_s = O_Z(B^{ms})$, which contradicts $B < D$ for large $s$. (In Appendix~\ref{app:target-slice}, we give an alternative proof of this contradiction via target slices that counts isolated intersection points.)
+
+Thus we conclude that $Z = X_k$. If we take any infinite subsequence of the full $f$-orbit $(f^t(x))_{t \ge 0}$, then by the pigeonhole principle we extract an infinite subsequence whose indices lie in a single residue class $j \pmod m$. Since that subsequence is the image under the dominant map $f^j$ of a Zariski dense subsequence of $(g^t(x))_{t \ge 0}$ on which $f^j$ is defined, its Zariski closure is all of $X_k$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig2_degree_contradiction.pdf}
+\caption{Degree separation in Lemmas~\ref{lem:onecut} and~\ref{lem:fiber} for a degree-$2$ endomorphism of $\mathbb{P}^3$ ($f^*H = 2H$, $D = 8$, $\lambda_2 = 4$, $m = 1$) and a plane $Z \subset \mathbb{P}^3$ ($h = 1$, $C_Z = 1$, $\deg_H Z = 1$). Cutting $\Gamma_s$ by a single source hypersurface eliminates $a_3(s) = 8^s$, giving the red ceiling $(1+2^s)^2 \sim 4^s$. Galois transitivity on one inverse fiber forces the green lower bound $\deg_{\mathrm{Segre}}(\Lambda_s) \ge 8^s$. For another proper $Z$, the ceiling shifts up by a $Z$-dependent constant $C_Z$ (dotted curve for $C_Z = 32$), while its slope $\log_2 4 = 2$ stays below $\log_2 8 = 3$, so the curves always cross and force $Z = \mathbb{P}^3$.}
+\label{fig:contradiction}
+\end{figure}
+
+\begin{remark}
+For rational maps with indeterminacy, the closed graph $\Gamma_m$ in Lemma~\ref{lem:fiber} is essential. We use surjectivity over $Z$ only for the proper projection $\Lambda \to Z$; we need neither global finiteness of $f$, nor flatness over a singular subvariety, nor functoriality of cycle pullbacks under iteration.
+\end{remark}
+
+\section{An \'etale cycle in a prescribed open set}\label{sec:cycle}
+
+To seed the $p$-adic return disk, we locate a smooth periodic cycle inside any dense open set and then construct $p$-adic embeddings with residue field $\mathbb{F}_p$.
+
+\begin{lemma}\label{lem:cycle}
+Every dense open subset of $X_k$ contains a full periodic cycle of smooth algebraic points at which $f$ is defined and \'etale.
+\end{lemma}
+
+\begin{proof}
+After we embed $k$ in $\mathbb{C}$, by embedded resolution of singularities~\cite[Theorem~1.0.2]{Wlodarczyk2005} we obtain a smooth projective model $Y$ over $k$ birational to $X$. By~\eqref{eq:model-compare}, we check that the conjugate rational map $F : Y \dashrightarrow Y$ has the same dynamical degrees as $f$. On $Y$, we choose a common birational chart $C \subset Y$ on which the birational identification holds and which lies over the prescribed dense open subset of $X_k$. Inside $C \cap F^{-1}(C)$, we pick a dense open subset $V$ on which $f$ and $F$ correspond with images in $C$. We then shrink $V$ further into the smooth \'etale locus of $F$.
+
+By Dinh, Nguy\^en and Truong~\cite[Theorem~1.1]{DNT2015}, the number $N_{\mathrm{rep}}(s)$ of repelling periodic points of $F$ fixed by $F^s$ satisfies
+\[
+N_{\mathrm{rep}}(s) = D^s + o(D^s) \qquad \text{as } s \to \infty.
+\]
+In the definitions of~\cite[\S5]{DNT2015}, period $s$ means fixed by $F^s$, and repelling points avoid indeterminacy along their entire cycles. Every such point is an isolated fixed point of $F^s$, since the differential of $F^s$ has no eigenvalue $1$. Each iterate on the cycle is again repelling, since the return differentials along the cycle are invertible and conjugate.
+
+On $Y$, we apply Lemma~\ref{lem:onecut} to the proper closed complement $Y \setminus V$. Any cycle of length at most $s$ that meets $Y \setminus V$ contains at least one isolated fixed point of $F^s$ in $Y \setminus V$ and contributes at most $s$ points to $N_{\mathrm{rep}}(s)$. Hence at most $O(s B^s)$ of the repelling points fixed by $F^s$ lie on a cycle meeting $Y \setminus V$. Since $B < D$, we have
+\[
+O(s B^s) < D^s + o(D^s) = N_{\mathrm{rep}}(s)
+\]
+for all sufficiently large $s$. Thus at least one repelling cycle lies completely inside $V$. Every point of this cycle is algebraic over $K$, since it is an isolated point of a fixed locus defined over $k$ on the domain of $F^s$. Transferring this cycle from $V$ to $X$, we complete the proof.
+\end{proof}
+
+The next lemma is a form of Cassels's embedding theorem~\cite{Cassels1976}; we include a short proof.
+
+\begin{lemma}\label{lem:embed}
+Let $E$ be a field finitely generated over $\mathbb{Q}$, and let $R \subset E$ be a finitely generated $\mathbb{Z}$-subalgebra. For arbitrarily large rational primes $p$, there exists a field embedding $E \hookrightarrow \mathbb{Q}_p$ taking $R$ into $\mathbb{Z}_p$.
+\end{lemma}
+
+\begin{proof}
+Choosing a transcendence basis $u_1,\dots,u_d$ over $\mathbb{Q}$, we write $E = \mathbb{Q}(u_1,\dots,u_d)[\alpha]$. After we localize $\mathbb{Z}[u_1,\dots,u_d]$ at a single nonzero polynomial, we arrange that the minimal polynomial $P(u, T)$ of $\alpha$ is monic over this localized ring, its discriminant is a unit there, and every generator of $R$ is a polynomial in $\alpha$ over this ring.
+
+Choosing an integral tuple that avoids the zero locus of the inverted denominator, we specialize $u = (u_1,\dots,u_d)$ there. After we clear denominators, we obtain a nonconstant integral polynomial $Q(T) \in \mathbb{Z}[T]$ as the specialized minimal polynomial. By Schur's theorem~\cite[Theorem~2]{MT2006}, the nonzero integral values of $Q$ have infinitely many prime divisors. Indeed, if all prime divisors divided an integer $N$, then by shifting $T$ so that $Q(0) = b \ne 0$ and evaluating $Q(b N z) / b$ we would obtain unbounded integers congruent to $1 \pmod N$, which is a contradiction. Discarding the finitely many primes that divide the denominators or the discriminant, we obtain arbitrarily large primes $p$ modulo which $Q(T)$ has a simple root.
+
+For any such prime $p$, we lift the specialized integral tuple within its residue class modulo $p$ to elements $\tilde{u}_1, \dots, \tilde{u}_d \in \mathbb{Z}_p$ that are algebraically independent over $\mathbb{Q}$, where we choose each $\tilde{u}_i$ in its residue class outside the countable set of elements of $\mathbb{Q}_p$ that are algebraic over $\mathbb{Q}(\tilde{u}_1, \dots, \tilde{u}_{i-1})$. By Hensel's lemma, we lift the simple root to a root $\tilde{\alpha} \in \mathbb{Z}_p$ of $P(\tilde{u}, T)$. Since $P(\tilde{u}, T)$ is irreducible over $\mathbb{Q}(\tilde{u}_1,\dots,\tilde{u}_d)$, we obtain a field embedding
+\[
+E \hookrightarrow \mathbb{Q}_p, \qquad u_j \mapsto \tilde{u}_j, \qquad \alpha \mapsto \tilde{\alpha},
+\]
+under which all inverted denominators are $p$-adic units, so $R$ maps into $\mathbb{Z}_p$.
+\end{proof}
+
+Since the residue field of $\mathbb{Q}_p$ is $\mathbb{F}_p$, we can express all congruence conditions below in ordinary integers.
+
+\section{The return disk}\label{sec:disk}
+
+In this section, we turn the periodic cycle of Lemma~\ref{lem:cycle} into a $p$-adic residue disk $\mathcal{D}_0$ on which some return iterate $g = f^m$ is congruent to the identity modulo $p$ in rescaled coordinates. By Poonen's theorem~\cite{Poonen2014}, we then interpolate every $g$-orbit in $\mathcal{D}_0$ by a restricted power series, whence by the identity principle we deduce that all infinite subsequences share the same Zariski closure.
+
+As in Theorem~B, we fix $\pi : X \dashrightarrow \mathbb{A}^n_K$ and $U \subset X_k$. Choosing a finite Galois extension $K_1/K$ that defines $U$, we replace $U$ by the intersection
+\[
+\bigcap_{\sigma \in \Gal(K_1/K)} \sigma(U),
+\]
+which is defined over $K$ and is dense by geometric integrality of $X$. Since $U$ is defined over $K$, once a single geometric point in a transitive fiber $\pi^{-1}(t)$ has a generic orbit inside $U$, all its $\Gal(k/K)$-conjugates inherit the same property in Section~\ref{sec:simultaneous}. Next, we shrink $U$ so that $X$ is smooth on $U$ and $\pi$ is regular and \'etale there. Shrinking the target of $\pi$ to a dense open subset of $\mathbb{A}^n_K$, we obtain a finite \'etale map of degree $e$ whose full inverse image lies in $U$. Explicitly, on the proper graph of $\pi$ we delete the images of the complement of our chart, the nonfinite locus, and the branch locus. Below, we allow further shrinkings of this kind.
+
+\begin{lemma}\label{lem:disk}
+Given any finite set of excluded primes, there exist an odd prime $p$ outside that set, a field embedding $K \hookrightarrow \mathbb{Q}_p$, a residue class $a_p \in \mathbb{F}_p^n$, and an integer $m \ge 1$ with the following property. Whenever $t \in K^n$ is integral at this embedding with reduction $a_p \pmod p$, some lift $x \in X(\mathbb{Q}_p)$ with $\pi(x) = t$ has its whole forward $f$-orbit in $U$ and satisfies conditions~\textup{(1)} and~\textup{(2)} of Lemma~\ref{lem:fiber} for $g = f^m$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:cycle}, our chart contains a periodic cycle $z_0, \dots, z_{l-1}$ of smooth algebraic points in cyclic order at which $f$ is regular and \'etale. All points of this cycle lie over a finite extension $E$ of $K$. Around each $z_j$, we fix an affine neighborhood $W_j \subset U$ cut out as a local complete intersection near the smooth point $z_j$, with \'etale coordinates given by $\pi$. Inside $W_j$, we also choose a principal open neighborhood $W_j'$ of $z_j$ on which $f$ is a morphism $W_j' \to W_{j+1}$ (indices modulo $l$) whose differential is invertible.
+
+Over a finitely generated $\mathbb{Z}$-subalgebra $R \subset E$, we spread out these finitely many charts, open domains, maps, and sections after we invert finitely many nonzero elements. Explicitly, we take the coefficients in the defining equations and coordinate functions, we preserve the relations that define the cycle, and we invert the defining denominators of $W_j'$ and of the coordinate maps as well as the nonzero Jacobian minors at the sections. Then the determinants of the differentials of $f$ and $\pi$ are units in $R$, the charts around the sections remain inside $U$, each residue disk $\mathcal{D}_j$ lies in the spread-out open $\mathcal{W}_j'(\mathbb{Z}_p)$, and the local maps remain \'etale at the sections in every fiber.
+
+Applying Lemma~\ref{lem:embed} to $(E, R)$, we find an odd prime $p$ outside the excluded set and an embedding $E \hookrightarrow \mathbb{Q}_p$ that sends $R$ into $\mathbb{Z}_p$. In the resulting $\mathbb{Z}_p$-model, we let $\mathcal{D}_j$ be the set of $\mathbb{Z}_p$-points that reduce to the section $z_j$ modulo $p$. By Hensel's lemma, we obtain bijections from the \'etale coordinates:
+\[
+\mathcal{D}_j \xrightarrow{\ \sim\ } \pi(z_j) + p\mathbb{Z}_p^n.
+\]
+On each $\mathcal{D}_j$, $f$ maps $\mathcal{D}_j$ into $\mathcal{D}_{j+1}$ and is \'etale, so every successive evaluation on these disks is a genuine forward iterate inside $U$.
+
+In centered coordinates $w = \pi - \pi(z_j)$, by formal \'etaleness the completed local maps are tuples of power series with $\mathbb{Z}_p$-coefficients and zero constant terms. If we rescale by $w = p v$, every term of positive total degree $h$ acquires a coefficient divisible by $p^{h-1}$. In the rescaled coordinates, each local map lies in $\mathbb{Z}_p\langle v \rangle^n$ (the ring of restricted power series whose coefficients tend to zero $p$-adically) and reduces modulo $p$ to an invertible linear map. The same holds for $f^l$ on $\mathcal{D}_0$. Raising $f^l$ to the order of its reduction in $\GL_n(\mathbb{F}_p)$, we obtain an iterate $g = f^m$ with
+\[
+g(v) \equiv v \pmod p \qquad \text{coefficient by coefficient.}
+\]
+Since $p$ is odd, we have $1 > 1/(p-1)$. By Poonen's interpolation theorem~\cite[Theorem~1]{Poonen2014}, we interpolate each rescaled $g$-orbit at nonnegative integers by a tuple in $\mathbb{Z}_p\langle z \rangle^n$.
+
+Let $a_p \in \mathbb{F}_p^n$ be the reduction of $\pi(z_0)$ modulo $p$. For any $t \in K^n$ that is integral at this embedding and reduces to $a_p$, we lift $t$ to the unique point $x \in \mathcal{D}_0$ with $\pi(x) = t$. Since $\pi$ is quasi-finite on $W_0$, this lift $x$ is algebraic over $K$; extending the embedding to $k \hookrightarrow \mathbb{C}_p$, we view $x$ as a geometric point of $X(k)$.
+
+On the affine chart $W_0$ around $z_0$, we expand every regular function as a restricted power series in $v$ on the rescaled disk by the same completion and rescaling. Evaluating the defining equations over $k$ of any closed subset of $X_k$ along the interpolated orbit, we obtain restricted power series $\Phi(z) \in \mathbb{C}_p\langle z \rangle$. If $\Phi(z)$ vanishes at infinitely many distinct nonnegative integers, then by compactness we find an accumulation point $z_* \in \mathbb{Z}_p$ of those zeros. Shifting $z \mapsto z + z_*$, we preserve $\mathbb{C}_p\langle z \rangle$, since $|z_*|_p \le 1$ and every binomial coefficient is integral. After translation, a nonzero series has a lowest nonvanishing term and therefore has no other zeros close enough to $0$. Any closed set that contains infinitely many terms of $(g^j(x))_{j \ge 0}$ therefore contains all of them. Thus we conclude that $x$ satisfies conditions~(1) and~(2) of Lemma~\ref{lem:fiber}.
+\end{proof}
+
+Neither $p$ nor $m$ depends on $t$. In the next section, we impose Galois transitivity on the full algebraic inverse fiber of this fixed iterate $g = f^m$, even though only one local branch of the forward dynamics lived on $\mathcal{D}_0$.
+
+\section{Transitivity by congruences}\label{sec:hilbert}
+
+In this section, we prove the congruence form of Hilbert specialization that gives condition~(3) of Lemma~\ref{lem:fiber}. Our strategy is group-theoretic. Passing to a Galois closure $W \to V$ with geometric Galois group $G_0$, we choose one separate large prime $p$ for each conjugacy class $\sigma \in G_0$. Applying the uniform Hrushovski--Lang--Weil estimate of Shuddhodan and Varshavsky~\cite{SV2022} to the graph of $\sigma$, we obtain a residue class $a_p$ whose local Frobenius acts as a conjugate of $\sigma$. By Jordan's lemma (no proper subgroup of a finite group meets every conjugacy class), we deduce that any parameter $t$ satisfying all these congruences has full Galois group on the fiber. All congruences live on the base affine space of the finite \'etale covers.
+
+\begin{lemma}\label{lem:hilbert}
+Let $V \subset \mathbb{A}^d_K$ be a nonempty open subset with $d \ge 1$, let $Y_1, \dots, Y_r \to V$ be a nonempty finite list of finite \'etale covers with geometrically integral total spaces, and fix a finite extension $L/K$. Given any finite set of excluded primes, there exist finitely many distinct rational primes $p$ outside that set, embeddings $\tau_p : K \hookrightarrow \mathbb{Q}_p$, and vectors $a_p \in \mathbb{F}_p^d$ such that every $t \in K^d$ with
+\begin{equation}\label{eq:cong}
+\tau_p(t) \in a_p + p\mathbb{Z}_p^d
+\end{equation}
+at all these primes lies in $V$ and has integral fiber in every cover $Y_j$ after extension to $L$.
+\end{lemma}
+
+Below, we may use any integral lift of the residue vector $a_p$ in~\eqref{eq:cong}.
+
+\begin{proof}
+Without loss of generality, we work with one cover $Y \to V$, since we can repeat the construction with distinct fresh primes for each remaining cover. Using a fixed algebraic closure of $K(V)$ that contains $k$, we form a finite Galois extension $F / K(V)$ containing $K(Y)$ and $L$, and we set
+\[
+K' = F \cap k, \qquad G = \Gal(F / K(V)), \qquad G_0 = \Gal(F / K'(V)).
+\]
+Since $V$ is open in affine space and $F / K(V)$ is finite normal and separable, $K'$ is finite Galois over $K$. Indeed, $K'(V) \subset F$ has degree $[K' : K]$ over $K(V)$ by linear disjointness, and every $K$-embedding of $K'$ extends over $K(V)$ and preserves $K'$ by normality. Thus $G_0$ is normal in $G$ with quotient $\Gal(K'/K)$. Shrinking $V$ to a principal open subset over $K$, we arrange that the normalization $W$ of $V$ in $F$ is a finite \'etale $G$-torsor over $V$ that dominates $Y$. Over $V_{K'}$, the same scheme $W$ with its structural morphism $W \to \Spec K'$ is a finite \'etale $G_0$-torsor whose total space is geometrically integral, by relative algebraic closedness of $K'$ in $F$ and characteristic zero.
+
+Over a finitely generated subring of $K'$, we spread the $G_0$-torsor $W \to V_{K'}$ out. After localization, its total space has geometrically integral fibers of dimension $d$ over the ring. To see this, we choose a primitive element for $F / K'(V)$ and work on the corresponding absolutely irreducible hypersurface chart; we shrink the base to realize the chart and its inverse. Intersecting conjugates over $K$ descends the open base to $K$. By homogenizing the primitive relation at fixed degree and excluding the closed loci of factorizations (images of products of projective spaces), we preserve absolute irreducibility once we preserve the degree and invert the denominators and discriminants. The deck maps, the torsor isomorphism $W \times G_0 \simeq W \times_{V_{K'}} W$, and its inverse involve only finitely many equations.
+
+For each conjugacy class of $G_0$, we choose a representative $\sigma \in G_0$ and apply Lemma~\ref{lem:embed} to find a separate, sufficiently large rational prime $p$ and an embedding $K' \hookrightarrow \mathbb{Q}_p$. Bars denote reduction modulo $p$ at this embedding. For $p$ large enough, we claim that there is a point $w \in \overline{W}(\overline{\mathbb{F}}_p)$ with
+\begin{equation}\label{eq:frob}
+\Frob_p(w) = \sigma w,
+\end{equation}
+where $\Frob_p$ raises coordinates to their $p$-th powers. Since $\overline{W}$ is defined over $\mathbb{F}_p$, its $p$-th Frobenius twist $\overline{W}^{(p)}$ is canonically identified with $\overline{W}$. On $\overline{W}_{\overline{\mathbb{F}}_p}$, we apply the Hrushovski--Lang--Weil estimate of Shuddhodan and Varshavsky~\cite[Theorem~1.3(b)]{SV2022} with $q = p$ to the graph of the deck transformation $\sigma$. Both projections are isomorphisms, giving $\deg(c_1^0) = \deg(c_2^0)_{\mathrm{insep}} = 1$.
+
+Across all primes $p$, the ambient dimensions and geometric degrees in~\cite[Theorem~1.3(b)]{SV2022} are uniformly bounded (cf.~\cite[Corollary~A.2.4]{SV2022}), since we have fixed embeddings and equations of bounded degrees for the spaces, graphs, and open complements; we can also check this by cutting successively with the homogenized equations and discarding components in the complement. Thus the number of solutions $w$ to~\eqref{eq:frob} is $p^d + O(p^{d-1/2})$ uniformly in $p$. For $p$ large enough, we obtain a solution $w$. For all conjugacy classes, we pick distinct primes.
+
+Write $\pi_W : \overline{W} \to \overline{V}$ for the reduced projection. From~\eqref{eq:frob}, we have $\Frob_p(\pi_W(w)) = \pi_W(\sigma w) = \pi_W(w)$, so $a_p = \pi_W(w)$ lies in $\overline{V}(\mathbb{F}_p)$. Since the polynomial defining the principal open $V$ is nonzero at $a_p$ modulo $p$, its value at every $t \in K^d$ satisfying~\eqref{eq:cong} is a $p$-adic unit. Hence every such $t$ lies in $V$ and gives a $\mathbb{Z}_p$-section of the base open. The specialized torsor above $t$ is unramified over $\mathbb{Z}_p$, and finite \'etaleness identifies its geometric sheets and deck action under reduction modulo $p$ with those in~\eqref{eq:frob}. An arithmetic Frobenius in the local Galois group therefore maps some sheet to its translate by $\sigma$. Extending $K' \hookrightarrow \mathbb{Q}_p$ to algebraic closures and restricting automorphisms shows that it also acts over $K'$.
+
+\emph{The constant field.} Since the constant extension $K'/K$ may be nontrivial, the geometric Galois group $G_0$ may be strictly smaller than $G$; we therefore check first that the decomposition subgroup surjects onto $G/G_0$ before we apply Jordan's lemma inside $G_0$. For any $t \in K^d$ that satisfies~\eqref{eq:cong} at all chosen primes, we fix a geometric sheet $w_0$ of $W$ above $t$ in characteristic zero, and we write $D_t \subset G$ for the subgroup of elements $h \in G$ such that $h w_0$ is $\Gal(k/K)$-conjugate to $w_0$. This is a subgroup since the Galois action commutes with the deck action, and another choice of sheet conjugates $D_t$. Since the quotient of $W$ by $G_0$ is the constant cover $V_{K'}$, its fiber above $t \in V(K)$ is $\Spec K'$. Since the Galois action on the embeddings of $K'$ over $K$ is transitive, we have $D_t G_0 = G$.
+
+Put $J = D_t \cap G_0$. At each chosen prime, we obtain from~\eqref{eq:frob} a $G$-conjugate of $\sigma$ inside $D_t$, and hence inside $J$ by normality of $G_0$. Conjugacy in $G$ already suffices: since $D_t$ normalizes $J$ and $D_t G_0 = G$, the $G$-conjugates of $J$ coincide with the $G_0$-conjugates of $J$. By the orbit-stabilizer count, we have
+\[
+[G : N_G(J)] = [G_0 : N_{G_0}(J)] \le [G_0 : J], \qquad
+|G_0| = \left| \bigcup_{h \in G} h J h^{-1} \right| \le 1 + [G_0 : J](|J| - 1).
+\]
+Since the identity is counted only once, we deduce that $J = G_0$ and hence $D_t = G$, which makes the fiber of $W$ over $t$ transitive over $K$. Within the part lying over a chosen embedding of $K'$, any automorphism taking one sheet to another fixes that embedding pointwise, so this part is transitive over $K'$. Since $Y$ is geometrically integral and the finite map $W \to Y_{K'}$ is dominant, this part surjects onto the fiber of $Y_{K'}$ above $t$. Thus we conclude that the fiber of $Y$ over $t$ is integral over $K'$, and hence also over $L$.
+\end{proof}
+
+\section{Simultaneous specialization}\label{sec:simultaneous}
+
+In this section, we combine Lemmas~\ref{lem:fiber}, \ref{lem:disk}, and~\ref{lem:hilbert} to prove Theorems~B and~A. By fixing the order of quantifiers, we avoid circularity: we first fix the return disks and exponents $m_i$, we then shrink the base open $V$ off the indeterminacy loci of $f_i^{m_i}$, and only at the end do we choose parameters $t$ via Lemma~\ref{lem:hilbert}.
+
+\begin{proof}[Proof of Theorem~B]
+For each $i \in \{1, \dots, b\}$, we apply Lemma~\ref{lem:disk} to $f_i$ at distinct odd primes $p_1, \dots, p_b$. Let $m_i$ be the resulting exponent and set $g_i = f_i^{m_i}$. For the closed graph of $g_i$, we write $\Gamma(g_i)$ with target projection $q_i : \Gamma(g_i) \to X$. Shrinking the common target $V \subset \mathbb{A}^n_K$ of $\pi$, we set $X_V = \pi^{-1}(V)$ and $Y_i = q_i^{-1}(X_V)$ so that the towers
+\begin{equation}\label{eq:towers}
+Y_i \xrightarrow{\ q_i\ } X_V \xrightarrow{\ \pi\ } V
+\end{equation}
+consist of finite \'etale morphisms of degrees $D(f_i)^{m_i}$ and $e$; this holds after shrinking since each $q_i$ is proper and generically finite separable. From $X_V$, we also delete the $q_i$-image of the part of $\Gamma(g_i)$ over sources where some of the $m_i$ successive steps of $f_i$ fail to be defined. By properness of $q_i$, this image is closed of dimension less than $n$. Its image under the finite projection $\pi$ is a proper closed subset of $V$ that we remove from $V$. Each $Y_i$ is geometrically integral since it is a nonempty open subset of a graph birational to $X$.
+
+Applying Lemma~\ref{lem:hilbert} to the composite covers $Y_i \to V$ in~\eqref{eq:towers} with the given extension $L/K$, we exclude the primes $p_1, \dots, p_b$. Since every embedding $K \hookrightarrow \mathbb{Q}_p$ restricts to the usual embedding on $\mathbb{Z}$, by the Chinese remainder theorem we find $a \in \mathbb{Z}^n$ and $M \ge 1$ such that every $t \in a + M\mathbb{Z}^n$ satisfies both the return-disk congruences at $p_1, \dots, p_b$ and all congruences~\eqref{eq:cong} from Lemma~\ref{lem:hilbert}. Only now do we choose the parameter $t$: although we shrank $V$ after selecting the disks, the auxiliary congruences place $t$ inside $V$, so every local lift above $t$ lies in $X_V$.
+
+For any $t \in a + M\mathbb{Z}^n$, the geometric sheets of each composite cover $Y_i \to V$ above $t$ form a single orbit even over $L$. Hence the intermediate fiber $\pi^{-1}(t)$ is a single reduced closed point of degree $e$ over $K$ that remains integral over $L$. For each geometric point $x$ above $t$, $\Gal(k/K(x))$ acts transitively on the sheets of $q_i$ above $x$, since any automorphism taking one such sheet to another fixes their common image $x$.
+
+For a fixed $i \in \{1, \dots, b\}$, inside the disk at $p_i$ we obtain from Lemma~\ref{lem:disk} a geometric point $x_i$ of $\pi^{-1}(t)$ that satisfies conditions~(1) and~(2) of Lemma~\ref{lem:fiber} for $g_i$ and has its orbit inside $U$. By the paragraph above, $x_i$ also satisfies condition~(3) of Lemma~\ref{lem:fiber}, so its $f_i$-orbit stays in $U$ and is generic. Since $f_i$ and the shrunk open set $U$ are defined over $K$, we obtain the same property for all $\Gal(k/K)$-conjugates of $x_i$, which exhaust $\pi^{-1}(t)$. Repeating this step for each $i = 1, \dots, b$, we use the same parameter $t$, although the local lifts $x_i$ may correspond to different conjugates in $\pi^{-1}(t)$. Thus we have proved Theorem~B.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~A]
+Given a projective embedding $X \subset \mathbb{P}^N_K$, if $N = n$ we use an isomorphism to $\mathbb{P}^n_K$. If $N > n$, we project from a general linear $(N - n - 1)$-plane disjoint from $X$ onto $\mathbb{P}^n_K$ and restrict to an affine chart $\mathbb{A}^n_K \subset \mathbb{P}^n_K$. A general $(N - n - 1)$-plane misses $X$ since the dimensions sum to $N - 1$, even if $X$ lies in a proper linear subspace, and we can choose the center over the infinite field $K$. This projection is finite since it pulls back the hyperplane class of $\mathbb{P}^n_K$ to the given very ample class on $X$, and its degree is $\deg X$ by intersection with $n$ hyperplanes. By Section~\ref{sec:onecut}, $f$ has large topological degree. Applying Theorem~B with $b = 1$, $U = X_k$, and this projection $\pi$, we obtain $x \in X(k)$ with
+\[
+[K(x):K] = \deg X
+\]
+whose forward orbit is generic.
+\end{proof}
+
+\begin{remark}[Further local conditions]\label{rem:weak-approx}
+The proof of Theorem~B holds for every $t \in K^n$ satisfying~\eqref{eq:cong} and the return conditions. Since all rational primes involved can be chosen to avoid any prescribed finite set, by weak approximation we may also require $t$ to lie in prescribed nonempty open subsets of the completions of $K^n$ at finitely many pairwise inequivalent absolute values from embeddings into $\mathbb{C}$ or $\mathbb{C}_p$, including archimedean places. Since the new $p$-adic absolute values on $K$ are inequivalent to those already on $\mathbb{Q}$ and $K$ is dense in each new $\mathbb{Q}_p$, these local conditions are compatible. To Lemma~\ref{lem:hilbert}, we may also append any finite list of finite \'etale covers of $V$ with geometrically integral total spaces.
+\end{remark}
+
+\section{Adelic density}\label{sec:adelic}
+
+In~\cite[\S3.1]{Xie2025}, Xie defines an adelic topology refining the Zariski topology by basic sets cut out by finitely many archimedean and non-archimedean analytic neighborhoods along flat covers $\rho : Y \to X_k$. By completing $\pi \circ \rho$ with $r = \dim Y - n$ additional coordinates to a generically finite map $\theta : Y \dashrightarrow \mathbb{A}^{n+r}_E$, we apply Lemma~\ref{lem:hilbert} and weak approximation in $n + r$ variables so that we place a transitive fiber both inside any basic adelic set and inside our specialization congruences.
+
+\begin{corollary}\label{cor:adelic}
+The points of $X(k)$ whose forward orbits satisfy the simultaneous conclusions on $U$ and genericity in Theorem~B are dense in Xie's adelic topology.
+\end{corollary}
+
+In contrast to the surface case, we emphasize that Corollary~\ref{cor:adelic} is a density assertion and does not assert that these points contain a nonempty adelic open subset; in dimension two, \cite[Corollary~6.16]{Xie2025} and~\cite[Theorem~1.12]{JXZ2023} give the stronger adelic-open property for surface endomorphisms with $D(f) > \lambda_1(f)$ (or amplified with $\deg f > \delta_f$).
+
+\begin{proof}
+From~\cite[\S3.1, Proposition~3.7, Definition~3.12, and Proposition-Definition~3.14]{Xie2025}, we recall that every nonempty adelic open subset of $X(k)$ contains the image under a flat morphism $\rho : Y \to X_k$ of a nonempty basic adelic set on $Y$. Over a finite extension $E/K$ on which $Y$ and $\rho$ are defined, we describe a basic set by finitely many embeddings $\tau_j : E \to C_j$ with $C_j = \mathbb{C}$ or $\mathbb{C}_{q_j}$ and analytic open subsets $\Omega_j \subset Y(C_j)$, where a point belongs to the basic set if for each $j$ some extension of $\tau_j$ to $k$ sends it into $\Omega_j$.
+
+Selecting an irreducible component of $Y$ that meets the basic set, we give it the reduced structure and enlarge $E$ so that we define this component and the restricted morphism over $E$. Using a point of the intersection, we extend each $\tau_j$ so that the resulting basic set on this component is nonempty and maps into the original adelic open. By flatness of the original morphism (as we check by restricting to its open locus off the other components and using openness), we deduce that this component dominates $X_k$. Below, we continue to write $Y$ for this geometrically integral model over $E$.
+
+Choosing $\pi$ as in Theorem~B, we complete the coordinates of $\pi \circ \rho$ to a transcendence basis of $E(Y)/E$ by adjoining $r = \dim Y - n$ rational functions $\eta = (\eta_1, \dots, \eta_r)$, so that we obtain a generically finite separable map
+\[
+\theta = (\pi \circ \rho, \eta) : Y \dashrightarrow \mathbb{A}^{n+r}_E.
+\]
+Restricting $\theta$ to a finite \'etale cover of a dense open subset of $\mathbb{A}^{n+r}_E$, we take the covering chart inside $\rho^{-1}(\Dom(\pi))$ so that $\rho$ and $\pi \circ \rho$ are regular there. By~\cite[Proposition~3.16(i) and~(v), Remark~3.18]{Xie2025}, a nonempty basic adelic set on an irreducible variety meets every dense Zariski open subset, and hence meets this chart.
+
+Picking a point $y_0$ in that intersection, we enlarge $E$ again to contain its coordinates and extend the embeddings $\tau_j$ so that $y_0$ satisfies every specified condition. Since $\theta$ is \'etale at $y_0$, for every parameter close enough to $\theta(y_0)$ under $\tau_j$ we obtain a lift in $\Omega_j$. Since these parameter conditions are neighborhoods of the same $E$-point $\theta(y_0)$, equivalent absolute values cause no compatibility issue.
+
+Over this field $E$, we run Section~\ref{sec:simultaneous} while avoiding all residue characteristics already used among the $\tau_j$. Applying Lemma~\ref{lem:hilbert} in $n + r$ variables to $\theta$ and to the covers~\eqref{eq:towers} pulled back by the first $n$ coordinates, we restrict all of them to a common dense open subset of $\mathbb{A}^{n+r}_E$. Since the pulled-back total spaces are open subsets of products with $\mathbb{A}^r_E$, they are geometrically integral. On the first $n$ coordinates, we impose the return-disk conditions of Lemma~\ref{lem:disk}. By weak approximation as in Remark~\ref{rem:weak-approx}, we obtain an $E$-parameter
+\[
+(t, u) \in E^{n+r}
+\]
+satisfying these congruences and all analytic neighborhoods of $\theta(y_0)$.
+
+By Lemma~\ref{lem:hilbert}, the geometric fiber of $\theta$ over $(t, u)$ is transitive over $E$. For each $\tau_j$, we find a lift in $\Omega_j$, which is algebraic over $\tau_j(E)$ by finiteness. Since we may extend each $\tau_j$ to $k$ independently, for any geometric point $y$ of this fiber we deduce that $y$ lies in the basic adelic set. Its image $\rho(y) \in X(k)$ lies above $t$. By Section~\ref{sec:simultaneous}, its forward $f_i$-orbits all stay in $U$ and are generic.
+\end{proof}
+
+\section{Discussion}\label{sec:discussion}
+
+In our proof, we rely on the strict inequality $D(f) > \max_{0 \le j < n} \lambda_j(f)$, on Hilbert specialization at finitely many auxiliary primes, and on characteristic zero. Each of these three inputs suggests a natural open question.
+
+First, we use $D(f) > \lambda_j(f)$ ($0 \le j < n$) in Lemma~\ref{lem:onecut} so that after one source cut we bound the surviving terms $a_j(s)$ ($j < n$) by $O(B^s)$ with $B < D$, and in Lemma~\ref{lem:cycle} we invoke~\cite{DNT2015} to locate a repelling periodic cycle inside $U$. When $D(f) = \lambda_{n-1}(f)$ with $k(X)^f = k$, we can no longer beat $D^s$ with the one-cut Segre bound.
+
+\begin{openquestion}\label{oq:boundary}
+Does a finite-fiber Galois-transitivity mechanism exist for dominant rational self-maps satisfying $D(f) = \lambda_{n-1}(f)$ and $k(X)^f = k$?
+\end{openquestion}
+
+Second, in the large-topological-degree range, Xie's adelic conjecture~\cite[Conjecture~1.10]{Xie2025} predicts a nonempty adelic open set of points with Zariski dense orbits, whereas in Corollary~\ref{cor:adelic} we prove only adelic density (for the smaller set of generic orbits in $U$, since in Lemma~\ref{lem:hilbert} we impose congruence constraints at finitely many fresh primes outside any fixed basic adelic set). For this reason, we ask for the corresponding generic-orbit and open-avoidance form.
+
+\begin{openquestion}\label{oq:sazd}
+Let $X$ be a geometrically integral projective variety of dimension $n \ge 2$ over a finitely generated field $K$ of characteristic zero, and let $f : X \dashrightarrow X$ be a dominant rational self-map of large topological degree. For every dense open subset $U \subset X_{\overline{K}}$, do the points of $X(\overline{K})$ whose forward $f$-orbit stays in $U$ and is generic contain a nonempty adelic open subset of $X(\overline{K})$?
+\end{openquestion}
+
+Third, we use characteristic zero at several steps, including generic smoothness in~\eqref{eq:model-compare}, embedded resolution~\cite{Wlodarczyk2005}, complex equidistribution of repelling cycles~\cite{DNT2015}, $p$-adic interpolation via Lemma~\ref{lem:embed} and~\cite{Poonen2014}, and separability in Lemma~\ref{lem:hilbert}. In positive characteristic, inseparable maps such as Frobenius twists behave differently, whereas we view separable polarized endomorphisms as a natural next target.
+
+\begin{openquestion}\label{oq:charp}
+To what extent does Theorem~A extend to separable polarized endomorphisms of projective varieties over finitely generated fields of positive characteristic?
+\end{openquestion}
+
+\appendix
+
+\section{Alternative proof of the degree contradiction via a target slice}\label{app:target-slice}
+
+In this appendix, we give a second proof of the final contradiction in Lemma~\ref{lem:fiber} that counts isolated intersection points and shows explicitly why exceptional sets do not absorb the lower bound. Throughout, we keep the setup and the component equality $\Lambda|_S = \Gamma_m \times_X S$ that we proved in Lemma~\ref{lem:fiber}.
+
+Denoting the ambient target neighborhood of condition~(3) by $V_1$, we set $S_1 = S$; for $s > 1$, the dense open subsets $S_s \subset Z$ that we construct below need not contain $x$. Over $V_1$, the inverse cover is the actual map $g$ on its inverse image, since the first projection identifies $\Gamma_m|_{V_1}$ with an open subset of the source on which the $m$ successive steps of $f$ are defined. By the component equality over $S_1$, all predecessors of $S_1$ lie in $Z$. Inductively, we define
+\[
+V_{s+1} = V_1 \setminus g\bigl(g^{-1}(V_1) \setminus V_s\bigr),
+\]
+where $g^{-1}(V_1)$ denotes this inverse cover; by finiteness, the removed image is closed in $V_1$. To keep all intermediate points inside $S_1$, on $Z$ we set
+\[
+S_{s+1} = S_1 \setminus p_2\bigl((\Lambda|_{S_1}) \cap p_1^{-1}(Z \setminus S_s)\bigr),
+\]
+where restriction is on the target and $p_1, p_2$ are the graph projections. Again the removed image is closed by finiteness, and by irreducibility of $\Lambda|_{S_1}$ and dominance of $p_1$ its dimension is less than $r$. By induction, $S_{s+1}$ is dense in $Z$ and lies in $V_{s+1}$, since every immediate predecessor of a point in $S_{s+1}$ belongs to $S_s$.
+
+Above $V_s$, by base change and composition we obtain a finite \'etale cover of degree $D^{ms}$ parametrizing inverse paths of length $s$ for $g$; this cover equals $\Gamma_{ms}|_{V_s}$. To see this, we observe that the morphism from paths to endpoint pairs is proper over $V_s$; by regularity of the successive steps its image lies in $\Gamma_{ms}$, and since it contains the graph over the dense open of generic sources there, it is surjective. Using the regular forward steps, we recover the path from its source and obtain the inverse morphism on the reduced graph. Over $S_s$, all these paths remain on $Z$.
+
+A general target linear slice of codimension $r$ meets $Z$ in $\deg_H Z$ distinct points of $S_s$, so we obtain $D^{ms} \deg_H Z$ distinct sources in $Z$. Each source gives an isolated point of the intersection of $\Gamma_{ms}$ with $Z$ on the source and this linear slice on the target. Locally at that source, $f^{ms}$ is regular, so we identify the source restriction of $\Gamma_{ms}$ with the graph of $(g|_Z)^s$; its image lies in $Z$ and it is finite over the target near the point, so the local intersection has dimension zero. When $Z$ is proper, by~\eqref{eq:onecut} and the further fixed-degree cuts we bound this count by $O_Z(B^{ms})$, even if other components have positive dimension. That contradicts $B < D$ for large $s$.
+
+\section{Birational invariance of dynamical degrees on singular models}\label{app:birational}
+
+In this appendix, we prove the comparison inequality~\eqref{eq:model-compare} from Section~\ref{sec:onecut}. For a birational map $\psi : X \dashrightarrow Y$ between projective varieties of dimension $n$ over $K$ that is given in the ambient projective embeddings by homogeneous forms of common degree $u$, we consider the conjugate rational map on $Y$.
+
+By applying $\psi$ on both factors, we identify the two iterated graphs birationally. On the graph over $Y$, general linear slices of codimensions $n - j$ and $j$ meet inside the common open locus where these forms and their inverses are regular, since by dimension a general pair of slices misses any fixed subset of dimension less than $n$. In characteristic zero, by generic smoothness of the incidence projection these intersections are reduced, since the incidence space over the smooth locus of the graph is a product of Grassmann bundles. Pulling those slices back to the graph over $X$, we bound their isolated intersection points by the mixed intersection of $n - j$ divisors of class $uH_1$ and $j$ divisors of class $uH_2$. To check this bound even when base loci are present, we intersect successively and discard components outside the common open locus at each step. On the common open locus every successive general cut is proper or empty, and each discarded effective cycle has nonnegative intersection with the remaining nef classes. Thus we obtain~\eqref{eq:model-compare}. Reversing $\psi$, we deduce that $\lambda_j(f)$ is birationally invariant and does not depend on the projective embedding.
+
+For a projective resolution $\nu : Y \to X$, we also give a direct nef-and-big proof of~\eqref{eq:model-compare}. Writing $H_Y$ for the hyperplane class of $Y$, we observe that the degree-$u$ forms defining $\nu^{-1}$ pull back under $\nu$ to the embedding coordinates of $Y$ multiplied by a single common section of $u\nu^*H - H_Y$. Since on each coordinate chart we divide by the corresponding nonvanishing coordinate, this section is regular, whence we have
+\[
+u\nu^*H = H_Y + E
+\]
+for an effective Cartier divisor $E$ on $Y$. On the graph of the conjugate iterate, both projections are dominant, so both pullbacks of $E$ are effective. If we replace each factor $H_Y$ in turn by $u\nu^*H$, then we add a nonnegative term at every step since the other factors are nef. Pushing the graph forward along $\nu \times \nu$, we obtain~\eqref{eq:model-compare}.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+
+\bibitem{Amerik2011}
+E.~Amerik, \emph{Existence of non-preperiodic algebraic points for a rational self-map of infinite order}, Math.\ Res.\ Lett.\ \textbf{18} (2011), no.~2, 251--256. \href{https://doi.org/10.4310/mrl.2011.v18.n2.a5}{doi:10.4310/mrl.2011.v18.n2.a5}
+
+\bibitem{ABR2011}
+E.~Amerik, F.~Bogomolov, and M.~Rovinsky, \emph{Remarks on endomorphisms and rational points}, Compos.\ Math.\ \textbf{147} (2011), no.~6, 1819--1842. \href{https://doi.org/10.1112/S0010437X11005537}{doi:10.1112/S0010437X11005537}
+
+\bibitem{AC2008}
+E.~Amerik and F.~Campana, \emph{Fibrations m\'eromorphes sur certaines vari\'et\'es \`a fibr\'e canonique trivial}, Pure Appl.\ Math.\ Q.\ \textbf{4} (2008), no.~2, 509--546. \href{https://doi.org/10.4310/pamq.2008.v4.n2.a9}{doi:10.4310/pamq.2008.v4.n2.a9}
+
+\bibitem{BGT2010}
+J.~P.~Bell, D.~Ghioca, and T.~J.~Tucker, \emph{The dynamical Mordell--Lang problem for \'etale maps}, Amer.\ J.\ Math.\ \textbf{132} (2010), no.~6, 1655--1675. \href{https://doi.org/10.1353/ajm.2010.a404144}{doi:10.1353/ajm.2010.a404144}
+
+\bibitem{BGT2016}
+J.~P.~Bell, D.~Ghioca, and T.~J.~Tucker, \emph{The Dynamical Mordell--Lang Conjecture}, Mathematical Surveys and Monographs, vol.~210, American Mathematical Society, Providence, RI, 2016. \href{https://doi.org/10.1090/surv/210}{doi:10.1090/surv/210}
+
+\bibitem{Benedetto2019}
+R.~Benedetto, P.~Ingram, R.~Jones, M.~Manes, J.~H.~Silverman, and T.~J.~Tucker, \emph{Current trends and open problems in arithmetic dynamics}, Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{56} (2019), no.~4, 611--685. \href{https://doi.org/10.1090/bull/1665}{doi:10.1090/bull/1665}
+
+\bibitem{Cassels1976}
+J.~W.~S.~Cassels, \emph{An embedding theorem for fields}, Bull.\ Austral.\ Math.\ Soc.\ \textbf{14} (1976), no.~2, 193--198. \href{https://doi.org/10.1017/s000497270002503x}{doi:10.1017/s000497270002503x}
+
+\bibitem{DNT2015}
+T.-C.~Dinh, V.-A.~Nguy\^en, and T.~T.~Truong, \emph{Equidistribution for meromorphic maps with dominant topological degree}, Indiana Univ.\ Math.\ J.\ \textbf{64} (2015), no.~6, 1805--1828. \href{https://doi.org/10.1512/iumj.2015.64.5674}{doi:10.1512/iumj.2015.64.5674}
+
+\bibitem{Fulton1975}
+W.~Fulton, \emph{Rational equivalence on singular varieties}, Publ.\ Math.\ Inst.\ Hautes \'Etudes Sci.\ \textbf{45} (1975), 147--167. \href{https://doi.org/10.1007/bf02684300}{doi:10.1007/bf02684300}
+
+\bibitem{JXZ2023}
+J.~Jia, J.~Xie, and D.-Q.~Zhang, \emph{Surjective endomorphisms of projective surfaces: the existence of infinitely many dense orbits}, Math.\ Z.\ \textbf{303} (2023), no.~2, Paper No.~39. \href{https://doi.org/10.1007/s00209-022-03188-0}{doi:10.1007/s00209-022-03188-0}
+
+\bibitem{MW2024}
+Y.~Matsuzawa and L.~Wang, \emph{Arithmetic degrees and Zariski dense orbits of cohomologically hyperbolic maps}, Trans.\ Amer.\ Math.\ Soc.\ \textbf{377} (2024), no.~9, 6311--6340. \href{https://doi.org/10.1090/tran/9211}{doi:10.1090/tran/9211}
+
+\bibitem{MX2025}
+Y.~Matsuzawa and J.~Xie, \emph{Arithmetic degree and its application to Zariski dense orbit conjecture}, J.\ Lond.\ Math.\ Soc.\ (2) \textbf{112} (2025), no.~3, e70282. \href{https://doi.org/10.1112/jlms.70282}{doi:10.1112/jlms.70282}
+
+\bibitem{MS2014}
+A.~Medvedev and T.~Scanlon, \emph{Invariant varieties for polynomial dynamical systems}, Ann.\ of Math.\ (2) \textbf{179} (2014), no.~1, 81--177. \href{https://doi.org/10.4007/annals.2014.179.1.2}{doi:10.4007/annals.2014.179.1.2}
+
+\bibitem{MT2006}
+M.~R.~Murty and N.~Thain, \emph{Primes in certain arithmetic progressions}, Funct.\ Approx.\ Comment.\ Math.\ \textbf{35} (2006), 249--259. \href{https://doi.org/10.7169/facm/1229442627}{doi:10.7169/facm/1229442627}
+
+\bibitem{Poonen2014}
+B.~Poonen, \emph{$p$-adic interpolation of iterates}, Bull.\ Lond.\ Math.\ Soc.\ \textbf{46} (2014), no.~3, 525--527. \href{https://doi.org/10.1112/blms/bdu010}{doi:10.1112/blms/bdu010}
+
+\bibitem{SV2022}
+K.~V.~Shuddhodan and Y.~Varshavsky, \emph{The Hrushovski--Lang--Weil estimates}, Algebr.\ Geom.\ \textbf{9} (2022), no.~6, 651--687. \href{https://doi.org/10.14231/ag-2022-020}{doi:10.14231/ag-2022-020}
+
+\bibitem{Wlodarczyk2005}
+J.~W{\l}odarczyk, \emph{Simple Hironaka resolution in characteristic zero}, J.\ Amer.\ Math.\ Soc.\ \textbf{18} (2005), no.~4, 779--822. \href{https://doi.org/10.1090/s0894-0347-05-00493-5}{doi:10.1090/s0894-0347-05-00493-5}
+
+\bibitem{Xie2025}
+J.~Xie, \emph{The existence of Zariski dense orbits for endomorphisms of projective surfaces} (with an appendix in collaboration with T.~Tucker), J.\ Amer.\ Math.\ Soc.\ \textbf{38} (2025), no.~1, 1--62. \href{https://doi.org/10.1090/jams/1004}{doi:10.1090/jams/1004}
+
+\bibitem{Zhang2006}
+S.-W.~Zhang, \emph{Distributions in algebraic dynamics}, in \emph{Surveys in Differential Geometry}, Vol.~10, Int.\ Press, Somerville, MA, 2006, pp.~381--430. \href{https://doi.org/10.4310/sdg.2005.v10.n1.a9}{doi:10.4310/sdg.2005.v10.n1.a9}
+
+\end{thebibliography}
+
+\end{document}
