@@ -37,21 +37,30 @@
 
 \makeatletter
 \g@addto@macro\@setauthors{%
-  \begin{center}\vspace{0.4\baselineskip}%
-  \footnotesize First version: December 16, 2026. This version: December 16, 2026.%
+  \begin{center}\vspace{0.1\baselineskip}%
+  \footnotesize \href{https://doi.org/10.5281/zenodo.25303399}{December 16, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/QSPJK.MQLOQ}{mathpreprints.org/QSPJK.MQLOQ}%
   \end{center}%
 }
 \makeatother
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \begin{abstract}
-We prove Zhang's (2006) dense orbit conjecture that every polarized endomorphism of a projective variety over a number field has an algebraic point whose forward orbit is Zariski dense. We prove it in every dimension, with no smoothness assumption, and for all int-amplified endomorphisms. More generally, let $X$ be a geometrically integral projective variety of dimension $n > 0$ over a finitely generated field $K$ of characteristic zero, and let $f_1, \dots, f_b$ be dominant rational self-maps of $X$ whose topological degrees exceed all lower dynamical degrees. We construct an algebraic point whose forward orbit under each map stays inside any prescribed dense open subset and meets every proper closed subset only finitely often. Along any generically finite rational projection $X \dashrightarrow \mathbb{A}^n_K$, we produce a congruence class in $\mathbb{Z}^n$ whose entire fiber has this property. By combining $p$-adic interpolation of a return map with Galois transitivity on a single inverse fiber, we force any proper orbit closure to contradict an intersection bound on iterated graphs. Elementary steps of the proofs are verified in Lean~4.\footnotemark[1]
+We prove Zhang's (2006) dense orbit conjecture that every polarized endomorphism of a projective variety over a number field has an algebraic point whose forward orbit is Zariski dense. We prove it in every dimension, with no smoothness assumption, and for all int-amplified endomorphisms. More generally, let $X$ be a geometrically integral projective variety of dimension $n > 0$ over a finitely generated field $K$ of characteristic zero, and let $f_1, \dots, f_b$ be dominant rational self-maps of $X$ whose topological degrees exceed all lower dynamical degrees. We construct an algebraic point whose forward orbit under each map stays inside any prescribed dense open subset and meets every proper closed subset only finitely often. Along any generically finite rational projection $X \dashrightarrow \mathbb{A}^n_K$, we produce a congruence class in $\mathbb{Z}^n$ whose entire fiber has this property. By combining $p$-adic interpolation of a return map with Galois transitivity on a single inverse fiber, we force any proper orbit closure to contradict an intersection bound on iterated graphs.\footnotemark[2]
 \end{abstract}
 
 \maketitle
-\footnotetext[1]{Lean's library does not yet contain intersection theory on projective varieties, dynamical degrees or $p$-adic interpolation of iterates, so Theorems~A and~B and Corollary~8.1 themselves are not formalized; Lemma~4.2 and selected steps of the other proofs in Sections~2--7 (the numerical growth estimates of Section~2, the ring-theoretic, growth and residue-class steps of Lemma~3.1, the counting step of Lemma~4.1, the identity principle for restricted power series used in Lemma~5.1, the group-theoretic core of Lemma~6.1, and the congruence and transitivity steps of Section~7) are verified in Lean~4, with no assumption beyond their stated hypotheses. Checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_zhang-dense-orbit-conjecture/tree/v1.10/lean}}
-\setcounter{footnote}{1}
+{\renewcommand{\footnotesize}{\fontsize{6.6}{7.6}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_zhang-dense-orbit-conjecture/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-16, 18:40 UTC} --- v1.10: \href{https://doi.org/10.5281/zenodo.25303399}{doi:10.5281/zenodo.25303399} (latest \href{https://doi.org/10.5281/zenodo.25303398}{25303398}) $\cdot$ \href{https://github.com/david44hello/paper_zhang-dense-orbit-conjecture/tree/v1.10}{GitHub v1.10} $\cdot$ \href{https://hexagonmath.org/2612.03021}{Hexagon 2612.03021}
+\item \textbf{2026-12-23, 09:10 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25558851}{doi:10.5281/zenodo.25558851} $\cdot$ \href{https://github.com/david44hello/paper_zhang-dense-orbit-conjecture/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_zhang-dense-orbit-conjecture/tree/v1.10/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). All 19 checked statements (Lemma~4.2 in full---Schur's prime-divisor step, simple-root Hensel lift, and $p$-adic integral embedding---together with 16 standalone algebraic, asymptotic, group-theoretic, and ultrametric steps under their displayed hypotheses supporting Sections~2--7: the dynamical-degree growth bounds of~Section~2, binomial and Segre-sum bounds of~Lemma~2.1, transitive-fiber, Krull-dimension surjection, growth contradiction, and residue-class steps of~Lemma~3.1, counting step of~Lemma~4.1, restricted power-series identity principle of~Lemma~5.1, Jordan conjugation bound and constant-field subgroup step of~Lemma~6.1, and congruence-class and transitive-action steps of~Section~7) are proved unconditionally using only Lean's three standard axioms. Theorems~A and~B, Corollary~8.1, Lemmas~2.1, 3.1, 4.1, 5.1, and~6.1 as geometric statements, intersection theory on projective varieties, dynamical degrees, and $p$-adic interpolation of iterates are not formalized as stated.}
+}
+\setcounter{footnote}{2}
 
 \section{Introduction}
 
@@ -486,7 +495,7 @@ u\nu^*H = H_Y + E
 for an effective Cartier divisor $E$ on $Y$. On the graph of the conjugate iterate, both projections are dominant, so both pullbacks of $E$ are effective. If we replace each factor $H_Y$ in turn by $u\nu^*H$, then we add a nonnegative term at every step since the other factors are nef. Pushing the graph forward along $\nu \times \nu$, we obtain~\eqref{eq:model-compare}.
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{99}
 

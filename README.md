@@ -1,10 +1,13 @@
 # Zhang's (2006) Dense Orbit Conjecture Proved in Every Dimension
 
-**Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1.10` (December 16, 2026)  
-**Preprint:** [Hexagon `2612.03021`](https://hexagonmath.org/2612.03021) · [Zenodo Concept DOI `10.5281/zenodo.25303398`](https://doi.org/10.5281/zenodo.25303398) (`v1.10`: [10.5281/zenodo.25303399](https://doi.org/10.5281/zenodo.25303399))
+**Author:** Dave Goel (ORCID: [0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
+**Version:** v2  
+**Permanent record:** https://mathpreprints.org/QSPJK.MQLOQ  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25558851  
+**Zenodo (all versions):** https://doi.org/10.5281/zenodo.25303398  
+**Hexagon:** https://hexagonmath.org/2612.03021  
 
-This repository contains the frozen manuscript (`v1.10`), public LaTeX source, figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Zhang's (2006) Dense Orbit Conjecture Proved in Every Dimension*.
+This repository contains the frozen manuscript (`v2`), public LaTeX source, figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Zhang's (2006) Dense Orbit Conjecture Proved in Every Dimension*.
 
 ## Summary
 
@@ -14,25 +17,14 @@ We prove Zhang's (2006) dense orbit conjecture that every polarized endomorphism
 
 | Path | Description |
 | --- | --- |
-| `paper/zhang_dense_orbit_conjecture_v1.10.pdf` | Frozen `v1.10` manuscript PDF (17 pages) |
-| `paper/zhang_dense_orbit_conjecture_v1.10.tex` | Public LaTeX source for `v1.10` (with `paper/figures/*.pdf`) |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization companion (`19` unconditional declarations including Lemma 4.2 in full, `0` custom axioms) |
+| `paper/zhang_dense_orbit_conjecture_v2.pdf` | Frozen `v2` manuscript PDF |
+| `paper/zhang_dense_orbit_conjecture_v2.tex` | Public LaTeX source for `v2` (with `paper/figures/*.pdf`) |
+| `lean/` | Pure-Mathlib Lean 4 formalization companion (pinned at tag [`v1.10`](https://github.com/david44hello/paper_zhang-dense-orbit-conjecture/tree/v1.10/lean)) |
 | `comparator/` | Frozen statement definitions and `lake comparator` configuration (`nanoda 0.4.32`) |
-| `SHA256SUMS` | SHA-256 checksums for the manuscript, source, figures, repository metadata, and frozen Lean statement digest |
 
-## Lean 4 Verification Scope
+## Lean 4 Verification
 
-- **Verified declarations (`19` unconditional `PROVED` / `0` `PROVED GIVEN`, `0` custom axioms):** Lemma 4.2 in full and selected steps of the other proofs in Sections 2–7 (the numerical growth estimates of Section 2, the ring-theoretic, growth, and residue-class steps of Lemma 3.1, the counting step of Lemma 4.1, the identity principle for restricted power series used in Lemma 5.1, the group-theoretic core of Lemma 6.1, and the congruence and transitivity steps of Section 7), checked in Lean 4 (`v4.35.0`) with `lake comparator` using `nanoda 0.4.32`.
-- **Scope boundary:** Lean's library does not yet contain intersection theory on projective varieties, dynamical degrees, or `p`-adic interpolation of iterates, so Theorems A and B and Corollary 8.1 themselves are not formalized.
-
-See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`lean/AUDIT.md`](lean/AUDIT.md) for the complete statement map and verification details.
-
-## How to Verify
-
-```bash
-cd lean
-bash scripts/check.sh
-```
+Lean 4 source: https://github.com/david44hello/paper_zhang-dense-orbit-conjecture/tree/v1.10/lean (checked with `lake comparator` using `nanoda` 0.4.32). All 19 checked statements (Lemma 4.2 in full—Schur's prime-divisor step, simple-root Hensel lift, and p-adic integral embedding—together with 16 standalone algebraic, asymptotic, group-theoretic, and ultrametric steps under their displayed hypotheses supporting Sections 2–7: the dynamical-degree growth bounds of Section 2, binomial and Segre-sum bounds of Lemma 2.1, transitive-fiber, Krull-dimension surjection, growth contradiction, and residue-class steps of Lemma 3.1, counting step of Lemma 4.1, restricted power-series identity principle of Lemma 5.1, Jordan conjugation bound and constant-field subgroup step of Lemma 6.1, and congruence-class and transitive-action steps of Section 7) are proved unconditionally using only Lean's three standard axioms. Theorems A and B, Corollary 8.1, Lemmas 2.1, 3.1, 4.1, 5.1, and 6.1 as geometric statements, intersection theory on projective varieties, dynamical degrees, and p-adic interpolation of iterates are not formalized as stated.
 
 ## License
 
